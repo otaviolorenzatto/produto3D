@@ -1,14 +1,12 @@
 import * as THREE from "three";
-import * as CANNON from "cannon-es";
 
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GuiControls } from './systems/GuiControls.js';
 
 import { Camera } from './components/Camera.js';
-import { Cube } from './components/Cube.js';
-import { Sphere } from './components/Sphere.js';
 import { Scene } from './components/Scene.js';
-
+import { createMesa } from './components/Mesa.js';
+import { createLata } from './components/Lata.js';
 import { Floor } from './components/Floor.js';
 import { Light } from './components/Light.js';
 
@@ -17,16 +15,13 @@ import { Resizer } from './systems/Resizer.js';
 
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-
-// These variables are module-scoped: we cannot access them
-// from outside the module
 let camera;
 let renderer;
 let scene;
 let controls;
-let cube;
-let sphere;
 let resizer;
+let mesa;
+let lata;
 
 class World {
   constructor(container) {
@@ -43,20 +38,19 @@ class World {
     // Mostra controle de propriedades na tela (dat.GUI)
     const guiControls = new GuiControls();
 
-    cube = Cube.create();
-    cube.material.color.set(0x0000ff);
-    cube.position.x = 0;
-    cube.position.y = 2;
-    cube.position.z = 0;
-    
-    sphere = Sphere.create();
-    sphere.position.x = 2;
-    sphere.position.y = 3;
-    sphere.position.z = 0;
+    // cube = Cube.create();
+    // cube.material.color.set(0x0000ff);
+    // cube.position.x = 0;
+    // cube.position.y = 2;
+    // cube.position.z = 0;
+
+    // sphere = Sphere.create();
+    // sphere.position.x = 0;
+    // sphere.position.y = 1;
+    // sphere.position.z = 4;
 
     scene = Scene.create();
-    
-       
+
     // Carregar imagem de fundo da cena    
     //Scene.setBackgroundTexture(scene, 'src/World/assets/textures/backgrounds/space.jpg');
 
@@ -69,7 +63,7 @@ class World {
     scene.add(mainGroup);
 
     // adiciona grid de referência
-    Scene.addGridHelper(scene, 10, 10).helper.visible = true;
+    Scene.addGridHelper(scene, 10, 10).helper.visible = false;
 
     // adiciona eixos de referência
     Scene.addAxesHelper(scene, 8).helper.visible = false;
@@ -80,7 +74,7 @@ class World {
     // adiciona piso (floor) com altura
     const floor = Floor.createBoxFloor(10, 20, 1);
     floor.material.color.set('lightgreen');
-    //mainGroup.add(floor);
+    mainGroup.add(floor);
 
     // iluminação
     const ambientLight = Light.createAmbientLight(0xffffff, 0.5);
@@ -97,14 +91,15 @@ class World {
 
     mainGroup.add(directionalLight, dlHelper);
 
-    mainGroup.add(cube);
-    mainGroup.add(sphere);
+    mesa = createMesa();
+    mainGroup.add(mesa);
 
-    //guiControls.addAxesHelper(scene)
-    guiControls.addCameraFolder(camera, controls);
+    lata = createLata();
+    mainGroup.add(lata);
+
+    //guiControls.addCameraFolder(camera, controls);
     guiControls.addLightFolder(ambientLight);
     guiControls.addLightFolder(directionalLight, dlHelper);
-    guiControls.addSceneFolder(scene);
   }
 
   render() {
